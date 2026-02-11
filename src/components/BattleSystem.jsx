@@ -446,11 +446,6 @@ export default function BattleSystem() {
                     <div className={`flex flex-col items-center justify-center w-full h-full ${playerCfg.text || 'text-white'}`}>
                         <div className="relative transform transition-transform">
                             <UnitIcon size={28} strokeWidth={2.5} className="drop-shadow-md" />
-                            {unit.shape.length > 1 && (
-                                <span className="absolute -top-1 -right-2 bg-white text-black text-[9px] px-1.5 rounded-full font-bold shadow-sm">
-                                    {unit.shape.length}x
-                                </span>
-                            )}
                         </div>
 
                         {unit.owner !== 'NEUTRAL' && (
@@ -589,13 +584,12 @@ export default function BattleSystem() {
             </div>
 
             {/* CENTER: MASSIVE GRID */}
-            <div className="flex-1 flex flex-col items-center justify-center bg-slate-200 rounded-lg shadow-inner border border-slate-300 p-2 relative overflow-hidden">
+            <div className="flex-1 flex flex-col items-center justify-center bg-slate-200 rounded-lg shadow-inner border border-slate-300 p-1 md:p-4 relative overflow-hidden">
                 <div
-                    className="grid gap-0 bg-white shadow-xl"
+                    className="grid gap-0 bg-white shadow-xl max-h-full max-w-full"
                     style={{
                         gridTemplateColumns: `repeat(${GRID_SIZE}, minmax(0, 1fr))`,
-                        width: '100%',
-                        maxWidth: '800px',
+                        width: 'min(100%, 800px)',
                         aspectRatio: '1/1'
                     }}
                 >
