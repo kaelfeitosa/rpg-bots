@@ -5,15 +5,17 @@ import { PLAYERS, ICONS } from '../../constants/gameConstants';
 const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsertion, onEndTurn }) => {
     const availableUnits = gameState.units.filter(u => u.owner === owner && u.state === 'AVAILABLE');
     const isCurrentPlayer = gameState.turnPlayer === owner;
+    const insertionLimitReached = isCurrentPlayer && gameState.insertionsThisTurn >= 1;
 
     availableUnits.sort((a, b) => a.type.localeCompare(b.type));
 
     return (
-        <div className={`p-3 rounded-xl border-2 transition-all duration-300 ${isCurrentPlayer ? PLAYERS[owner].border + ' bg-white shadow-md' : 'border-transparent bg-transparent opacity-40'}`}>
+        <div className={`p-3 rounded-xl border-2 transition-all duration-300 ${isCurrentPlayer && !insertionLimitReached ? PLAYERS[owner].border + ' bg-white shadow-md' : 'border-transparent bg-transparent opacity-40 grayscale-[0.5]'}`}>
             <h3 className="font-bold mb-2 flex items-center gap-2 text-xs uppercase tracking-wide text-gray-700">
                 <div className={`w-2 h-2 rounded-full ${PLAYERS[owner].baseColor}`}></div>
                 {PLAYERS[owner].name}
                 {isCurrentPlayer && (owner === 'p1' ? <User size={14} className="text-indigo-500" /> : <Cpu size={14} className="animate-spin text-rose-500" />)}
+                {insertionLimitReached && <span className="ml-auto text-[9px] font-black text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-100 uppercase tracking-tighter">Limite Atingido</span>}
             </h3>
             <div className="flex flex-wrap gap-1">
                 {availableUnits.map(u => {
@@ -31,12 +33,12 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
                         <button
                             key={u.id}
                             onClick={() => onUnitClick(u)}
-                            disabled={owner !== 'p1'}
-                            title={`${u.type} (ATK: ${u.atk}, HP: ${u.hp})`}
+                            disabled={owner !== 'p1' || insertionLimitReached}
+                            title={insertionLimitReached ? "Limite de inserção atingido" : `${u.type} (ATK: ${u.atk}, HP: ${u.hp})`}
                             className={`
                                 relative p-4 rounded-3xl border transition-all duration-200 flex flex-col items-center gap-4 min-w-[140px]
                                 ${isSelected ? 'ring-4 ring-yellow-400 scale-105 z-10 shadow-2xl bg-yellow-50/50' : 'border-slate-100 bg-white/80 shadow-md'}
-                                ${owner === 'p1' ? 'hover:bg-white hover:border-slate-200 hover:scale-105 cursor-pointer' : 'cursor-default opacity-80'}
+                                ${owner === 'p1' && !insertionLimitReached ? 'hover:bg-white hover:border-slate-200 hover:scale-105 cursor-pointer' : 'cursor-default opacity-50 grayscale'}
                             `}
                         >
                             <div
