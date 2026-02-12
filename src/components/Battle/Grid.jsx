@@ -3,7 +3,7 @@ import { GRID_SIZE } from '../../constants/gameConstants';
 import { getUnitAt } from '../../utils/unitUtils';
 import Cell from './Cell';
 
-const AttackArrow = ({ fromPos, toPos }) => {
+const ActionArrow = ({ fromPos, toPos, color = "#f59e0b" }) => {
     // Coordenadas em porcentagem baseadas na grade
     const cellSize = 100 / GRID_SIZE;
     const startX = (fromPos.c + 0.5) * cellSize;
@@ -18,20 +18,20 @@ const AttackArrow = ({ fromPos, toPos }) => {
             preserveAspectRatio="none"
         >
             <defs>
-                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                    <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+                <marker id={`arrowhead-${color.replace('#', '')}`} markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill={color} />
                 </marker>
             </defs>
             <line
                 x1={startX} y1={startY}
                 x2={endX} y2={endY}
-                stroke="#f59e0b"
+                stroke={color}
                 strokeWidth="2"
                 strokeDasharray="4 2"
-                markerEnd="url(#arrowhead)"
+                markerEnd={`url(#arrowhead-${color.replace('#', '')})`}
                 className="animate-pulse"
             />
-            <circle cx={startX} cy={startY} r="1.5" fill="#f59e0b" />
+            <circle cx={startX} cy={startY} r="1.5" fill={color} />
         </svg>
     );
 };
@@ -42,12 +42,21 @@ const Grid = ({ gameState, selectedUnitId, onGridClick, onCellHover, hoveredCell
         [gameState.units, selectedUnitId]
     );
 
-    const showArrow = useMemo(() => {
-        if (!selectedUnit || !selectedUnit.pos || !hoveredCell || gameState.phase !== 'ACTION') return false;
+    const arrowData = useMemo(() => {
+        if (!selectedUnit || !selectedUnit.pos || !hoveredCell || gameState.phase !== 'ACTION') return null;
 
         const targetUnit = getUnitAt(hoveredCell.r, hoveredCell.c, gameState.units);
-        // Mostrar seta apenas se for alvo (não-aliado) e não estiver selecionado
-        return targetUnit && targetUnit.owner !== selectedUnit.owner;
+
+        if (targetUnit) {
+            // Mostrar seta laranja para ataque (não-aliado)
+            if (targetUnit.owner !== selectedUnit.owner) {
+                return { from: selectedUnit.pos, to: hoveredCell, color: "#f59e0b" };
+            }
+            return null;
+        } else {
+            // Mostrar seta azul para movimento (celula vazia)
+            return { from: selectedUnit.pos, to: hoveredCell, color: "#3b82f6" };
+        }
     }, [selectedUnit, hoveredCell, gameState.units, gameState.phase]);
 
     return (
@@ -80,8 +89,8 @@ const Grid = ({ gameState, selectedUnitId, onGridClick, onCellHover, hoveredCell
                     ))
                 )}
 
-                {showArrow && (
-                    <AttackArrow fromPos={selectedUnit.pos} toPos={hoveredCell} />
+                {arrowData && (
+                    <ActionArrow fromPos={arrowData.from} toPos={arrowData.to} color={arrowData.color} />
                 )}
             </div>
         </div>
