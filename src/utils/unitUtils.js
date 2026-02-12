@@ -30,7 +30,8 @@ export const createUnit = (id, owner, type, hp, atk, state = 'AVAILABLE', pos = 
     state,
     pos,
     shape: rotateShape(SHAPES[type] || SHAPES.SOLDIER),
-    justInserted: false
+    justInserted: false,
+    hasActed: false
 });
 
 export const getUnitCells = (unit, position) => {

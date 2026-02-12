@@ -13,6 +13,7 @@ export class BattleEngine {
             turnCount: 1,
             winner: null,
             battleEvent: null,
+            insertionsThisTurn: 0,
             logs: ['Bem-vindo ao Tactical Battle!', 'Turno 1: Jogador 1'],
             units: [
                 createUnit('obs_1', 'NEUTRAL', 'OBSTACLE', 5, 0, 'IN_FIELD', { r: Math.floor(GRID_SIZE / 2), c: Math.floor(GRID_SIZE / 2) }),
@@ -77,23 +78,22 @@ export class BattleEngine {
             ...this.gameState,
             turnPlayer: nextPlayer,
             turnCount: nextTurnCount,
-            phase: 'INSERTION',
+            insertionsThisTurn: 0,
             units: this.gameState.units.map(u =>
-                u.owner === nextPlayer ? { ...u, justInserted: false } : u
+                u.owner === nextPlayer ? { ...u, justInserted: false, hasActed: false } : u
             ),
             logs: [`Vez de ${PLAYERS[nextPlayer].name}`, ...this.gameState.logs].slice(0, 50)
         };
         return this.gameState;
     }
 
-    skipInsertion() {
-        this.gameState = { ...this.gameState, phase: 'ACTION' };
-        return this.gameState;
-    }
 
     executeInsertion(unitId, r, c) {
         const prev = this.gameState;
-        if (prev.phase !== 'INSERTION') return prev;
+        if (prev.insertionsThisTurn >= 1) {
+            this.addLog("Apenas uma inserção permitida por turno!");
+            return prev;
+        }
 
         const unit = prev.units.find(u => u.id === unitId);
         if (!unit || unit.owner !== prev.turnPlayer) return prev;
@@ -105,13 +105,13 @@ export class BattleEngine {
         }
 
         const updatedUnits = prev.units.map(u =>
-            u.id === unitId ? { ...u, state: 'IN_FIELD', pos: { r, c }, justInserted: true } : u
+            u.id === unitId ? { ...u, state: 'IN_FIELD', pos: { r, c }, justInserted: true, hasActed: true } : u
         );
 
         this.gameState = {
             ...prev,
             units: updatedUnits,
-            phase: 'ACTION',
+            insertionsThisTurn: prev.insertionsThisTurn + 1,
             logs: [`${PLAYERS[prev.turnPlayer].name} inseriu ${unit.type}`, ...prev.logs].slice(0, 50)
         };
         return this.gameState;
@@ -119,7 +119,6 @@ export class BattleEngine {
 
     executeMove(unitId, r, c) {
         const prev = this.gameState;
-        if (prev.phase !== 'ACTION') return prev;
 
         const unit = prev.units.find(u => u.id === unitId);
         if (!unit || unit.owner !== prev.turnPlayer) return prev;
@@ -128,12 +127,17 @@ export class BattleEngine {
         const originCells = getUnitCells(unit, originPos);
         const destCells = getUnitCells(unit, { r, c });
 
+        if (unit.hasActed) {
+            this.addLog(`${unit.type} já agiu este turno!`);
+            return prev;
+        }
+
         if (checkCollision(destCells, prev.units, unitId)) {
             this.addLog("Movimento bloqueado!");
             return this.gameState;
         }
 
-        const updatedUnits = prev.units.map(u => u.id === unitId ? { ...u, pos: { r, c } } : u);
+        const updatedUnits = prev.units.map(u => u.id === unitId ? { ...u, pos: { r, c }, hasActed: true } : u);
 
         this.gameState = {
             ...prev,
@@ -154,12 +158,16 @@ export class BattleEngine {
 
     executeAttack(attackerId, targetId) {
         const prev = this.gameState;
-        if (prev.phase !== 'ACTION') return prev;
 
         const attacker = prev.units.find(u => u.id === attackerId);
         const target = prev.units.find(u => u.id === targetId);
 
         if (!attacker || !target || attacker.owner !== prev.turnPlayer) return prev;
+
+        if (attacker.hasActed) {
+            this.addLog(`${attacker.type} já agiu este turno!`);
+            return prev;
+        }
 
         if (attacker.justInserted) {
             this.addLog("Unidade em repouso não pode atacar!");
@@ -175,6 +183,9 @@ export class BattleEngine {
                 const newHp = Math.max(0, u.hp - attacker.atk);
                 if (newHp <= 0) killed = true;
                 return { ...u, hp: newHp };
+            }
+            if (u.id === attackerId) {
+                return { ...u, hasActed: true };
             }
             return u;
         });
@@ -217,23 +228,14 @@ export class BattleEngine {
 
         const winner = this.checkWinCondition(cleanedUnits);
 
-        // Finaliza o turno somente agora, após a limpeza da animação
-        const nextPlayer = this.gameState.turnPlayer === 'p1' ? 'p2' : 'p1';
-        const nextTurnCount = nextPlayer === 'p1' ? this.gameState.turnCount + 1 : this.gameState.turnCount;
-
         this.gameState = {
             ...this.gameState,
-            units: cleanedUnits.map(u =>
-                u.owner === (winner ? this.gameState.turnPlayer : nextPlayer) ? { ...u, justInserted: false } : u
-            ),
+            units: cleanedUnits,
             winner,
             battleEvent: null,
-            turnPlayer: winner ? this.gameState.turnPlayer : nextPlayer,
-            turnCount: winner ? this.gameState.turnCount : nextTurnCount,
-            phase: 'INSERTION',
             logs: winner
                 ? [`VITORIA DO ${PLAYERS[winner].name.toUpperCase()}!`, ...this.gameState.logs].slice(0, 50)
-                : [`Vez de ${PLAYERS[nextPlayer].name}`, ...this.gameState.logs].slice(0, 50)
+                : this.gameState.logs
         };
 
         return this.gameState;

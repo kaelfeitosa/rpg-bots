@@ -43,7 +43,7 @@ const Grid = ({ gameState, selectedUnitId, onGridClick, onCellHover, hoveredCell
     );
 
     const arrowData = useMemo(() => {
-        if (!selectedUnit || !selectedUnit.pos || !hoveredCell || gameState.phase !== 'ACTION') return null;
+        if (!selectedUnit || !selectedUnit.pos || !hoveredCell) return null;
 
         const targetUnit = getUnitAt(hoveredCell.r, hoveredCell.c, gameState.units);
 

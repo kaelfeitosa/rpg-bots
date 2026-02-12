@@ -13,17 +13,14 @@ const HUD = ({ gameState, onSkipInsertion, onEndTurn }) => {
                 <div className="text-xs font-medium text-slate-700 leading-tight max-w-sm">
                     <span className="font-black text-slate-900 block text-base uppercase tracking-tight mb-0.5">Comando Tático</span>
                     {gameState.turnPlayer === 'p1'
-                        ? (gameState.phase === 'INSERTION' ? 'Escolha uma unidade para entrar no campo de batalha.' : 'Comande suas tropas para derrotar a divisão inimiga.')
+                        ? 'Você pode realizar múltiplas ações! Cada unidade move/ataca uma vez. Uma inserção por turno permitida.'
                         : 'Processando manobras da Inteligência Artificial...'}
                 </div>
             </div>
 
             {gameState.turnPlayer === 'p1' && (
                 <div className="flex items-center gap-3 shrink-0 justify-center md:justify-end">
-                    {gameState.phase === 'INSERTION' && (
-                        <button onClick={onSkipInsertion} className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold rounded-xl border-2 border-slate-300 transition-all active:scale-95 shadow-md shrink-0 whitespace-nowrap uppercase">Pular Inserção</button>
-                    )}
-                    <button onClick={onEndTurn} className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold rounded-xl shadow-[0_4px_0_rgb(180,83,9)] border-b-2 border-amber-400 active:shadow-none active:translate-y-1 transition-all shrink-0 whitespace-nowrap uppercase">Finalizar Turno</button>
+                    <button onClick={onEndTurn} className="px-5 py-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-[0_4px_0_rgb(180,83,9)] border-b-2 border-amber-400 active:shadow-none active:translate-y-1 transition-all shrink-0 whitespace-nowrap uppercase tracking-tighter">Finalizar Turno</button>
                 </div>
             )}
         </div>

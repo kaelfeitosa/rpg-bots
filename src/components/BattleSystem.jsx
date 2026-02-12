@@ -52,32 +52,42 @@ export default function BattleSystem() {
     }, [gameState.turnPlayer, gameState.winner, processAI]);
 
     const handleBankClick = (unit) => {
-        if (gameState.turnPlayer !== 'p1' || gameState.phase !== 'INSERTION') return;
+        if (gameState.turnPlayer !== 'p1') return;
+        // Allow selection from bank only if turn limit not reached
+        if (gameState.insertionsThisTurn >= 1 && unit.state === 'AVAILABLE') {
+            addLog("Apenas uma inserção permitida por turno!");
+            return;
+        }
         setSelectedUnitId(selectedUnitId === unit.id ? null : unit.id);
     };
 
     const handleGridClick = (r, c) => {
-        if (gameState.turnPlayer !== 'p1' || gameState.battleEvent) return;
+        if (gameState.turnPlayer !== 'p1' || gameState.battleEvent || gameState.winner) return;
 
-        if (gameState.phase === 'INSERTION' && selectedUnitId) {
-            executeInsertion(selectedUnitId, r, c);
-            setSelectedUnitId(null);
-        } else if (gameState.phase === 'ACTION') {
-            const unitAtCoord = gameState.units.find(u => u.pos &&
-                u.shape.some(s => u.pos.r + s.r === r && u.pos.c + s.c === c)
-            );
+        const unitAtCoord = gameState.units.find(u => u.pos && u.state === 'IN_FIELD' &&
+            u.shape.some(s => u.pos.r + s.r === r && u.pos.c + s.c === c)
+        );
 
-            if (unitAtCoord) {
-                if (unitAtCoord.owner === 'p1') {
-                    // Select own unit
-                    setSelectedUnitId(selectedUnitId === unitAtCoord.id ? null : unitAtCoord.id);
-                } else if (selectedUnitId) {
-                    // Try to attack enemy with selected unit
+        if (unitAtCoord) {
+            if (unitAtCoord.owner === 'p1') {
+                // Select own unit
+                setSelectedUnitId(selectedUnitId === unitAtCoord.id ? null : unitAtCoord.id);
+            } else if (selectedUnitId) {
+                // Try to attack enemy with selected unit (if it's in field)
+                const selectedUnit = gameState.units.find(u => u.id === selectedUnitId);
+                if (selectedUnit?.state === 'IN_FIELD') {
                     executeAttack(selectedUnitId, unitAtCoord.id);
                     setSelectedUnitId(null);
                 }
-            } else if (selectedUnitId) {
-                // Try to move to empty cell
+            }
+        } else if (selectedUnitId) {
+            const selectedUnit = gameState.units.find(u => u.id === selectedUnitId);
+            if (selectedUnit?.state === 'AVAILABLE') {
+                // Try to insert
+                executeInsertion(selectedUnitId, r, c);
+                setSelectedUnitId(null);
+            } else if (selectedUnit?.state === 'IN_FIELD') {
+                // Try to move
                 executeMove(selectedUnitId, r, c);
                 setSelectedUnitId(null);
             }
