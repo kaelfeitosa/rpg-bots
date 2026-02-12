@@ -39,12 +39,22 @@ const Cell = ({ r, c, gameState, selectedUnitId, onGridClick, onMouseEnter, onMo
             cellClass += ` ${borderClasses}`;
 
             if (selectedUnitId === unit.id) {
-                cellClass += ` ring-4 ring-yellow-400 z-20`;
+                cellClass += ` hl-selection`;
             }
         }
 
         if (unit.pos.r === r && unit.pos.c === c) {
             const UnitIcon = ICONS[unit.type] || Target;
+
+            // Battle event highlights for units
+            if (battleEvent) {
+                if (battleEvent.type === 'ATTACK') {
+                    if (battleEvent.attackerId === unit.id) cellClass += ` hl-attack-from`;
+                    if (battleEvent.targetId === unit.id) cellClass += ` hl-attack-to`;
+                } else if (battleEvent.type === 'MOVE') {
+                    if (battleEvent.unitId === unit.id) cellClass += ` hl-move-to`;
+                }
+            }
 
             content = (
                 <div className={`flex flex-col items-center justify-center w-full h-full ${playerCfg?.text || 'text-white'}`}>
@@ -73,6 +83,11 @@ const Cell = ({ r, c, gameState, selectedUnitId, onGridClick, onMouseEnter, onMo
         }
     } else {
         cellClass += ` bg-white border border-slate-200 hover:bg-slate-50`;
+
+        // Highlight move origin (empty cell now)
+        if (battleEvent?.type === 'MOVE' && battleEvent.originCells?.some(oc => oc.r === r && oc.c === c)) {
+            cellClass += ` hl-move-from`;
+        }
     }
 
     return (

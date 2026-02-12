@@ -68,7 +68,7 @@ const Grid = ({ gameState, selectedUnitId, onGridClick, onCellHover, hoveredCell
                 style={{
                     gridTemplateColumns: `repeat(${GRID_SIZE}, minmax(0, 1fr))`,
                     aspectRatio: '1/1',
-                    width: 'min(100%, 100vh - 200px)',
+                    width: 'min(100%, 100vh - 300px)',
                     height: 'auto',
                     maxWidth: '100%',
                     maxHeight: '100%',

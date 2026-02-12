@@ -122,8 +122,11 @@ export class BattleEngine {
         const unit = prev.units.find(u => u.id === unitId);
         if (!unit || unit.owner !== prev.turnPlayer) return prev;
 
-        const shapeCells = getUnitCells(unit, { r, c });
-        if (checkCollision(shapeCells, prev.units, unitId)) {
+        const originPos = { ...unit.pos };
+        const originCells = getUnitCells(unit, originPos);
+        const destCells = getUnitCells(unit, { r, c });
+
+        if (checkCollision(destCells, prev.units, unitId)) {
             this.addLog("Movimento bloqueado!");
             return this.gameState;
         }
@@ -133,10 +136,18 @@ export class BattleEngine {
         this.gameState = {
             ...prev,
             units: updatedUnits,
+            battleEvent: {
+                type: 'MOVE',
+                unitId: unitId,
+                originCells,
+                destCells,
+                timestamp: Date.now()
+            },
             logs: [`${unit.type} moveu para ${r},${c}`, ...prev.logs].slice(0, 50)
         };
 
-        return this.endTurn();
+        // Note: endTurn() is now handled by clearBattleEvent after the animation delay
+        return this.gameState;
     }
 
     executeAttack(attackerId, targetId) {
@@ -147,6 +158,9 @@ export class BattleEngine {
         const target = prev.units.find(u => u.id === targetId);
 
         if (!attacker || !target || attacker.owner !== prev.turnPlayer) return prev;
+
+        const attackerCells = getUnitCells(attacker, attacker.pos);
+        const targetCells = getUnitCells(target, target.pos);
 
         let killed = false;
         const updatedUnits = prev.units.map(u => {
@@ -162,6 +176,8 @@ export class BattleEngine {
             type: 'ATTACK',
             attackerId: attacker.id,
             targetId: target.id,
+            attackerCells,
+            targetCells,
             damage: attacker.atk,
             timestamp: Date.now()
         };

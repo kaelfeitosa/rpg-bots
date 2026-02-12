@@ -55,17 +55,17 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
                                         const hasNeighbor = (nr, nc) => u.shape.some(s => s.r === nr && s.c === nc);
 
                                         const borderClasses = [
-                                            !hasNeighbor(r - 1, c) ? 'border-t-2 border-white/40' : '',
-                                            !hasNeighbor(r + 1, c) ? 'border-b-2 border-white/40' : '',
-                                            !hasNeighbor(r, c - 1) ? 'border-l-2 border-white/40' : '',
-                                            !hasNeighbor(r, c + 1) ? 'border-r-2 border-white/40' : '',
+                                            !hasNeighbor(r - 1, c) ? 'border-t-2 border-white/90' : '',
+                                            !hasNeighbor(r + 1, c) ? 'border-b-2 border-white/90' : '',
+                                            !hasNeighbor(r, c - 1) ? 'border-l-2 border-white/90' : '',
+                                            !hasNeighbor(r, c + 1) ? 'border-r-2 border-white/90' : '',
                                         ].join(' ');
 
                                         const roundedClasses = [
-                                            !hasNeighbor(r - 1, c) && !hasNeighbor(r, c - 1) ? 'rounded-tl-lg' : '',
-                                            !hasNeighbor(r - 1, c) && !hasNeighbor(r, c + 1) ? 'rounded-tr-lg' : '',
-                                            !hasNeighbor(r + 1, c) && !hasNeighbor(r, c - 1) ? 'rounded-bl-lg' : '',
-                                            !hasNeighbor(r + 1, c) && !hasNeighbor(r, c + 1) ? 'rounded-br-lg' : '',
+                                            !hasNeighbor(r - 1, c) && !hasNeighbor(r, c - 1) ? 'rounded-tl-xl' : '',
+                                            !hasNeighbor(r - 1, c) && !hasNeighbor(r, c + 1) ? 'rounded-tr-xl' : '',
+                                            !hasNeighbor(r + 1, c) && !hasNeighbor(r, c - 1) ? 'rounded-bl-xl' : '',
+                                            !hasNeighbor(r + 1, c) && !hasNeighbor(r, c + 1) ? 'rounded-br-xl' : '',
                                         ].join(' ');
 
                                         return (

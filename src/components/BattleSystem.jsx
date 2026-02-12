@@ -88,12 +88,9 @@ export default function BattleSystem() {
         <div className="flex flex-col h-screen bg-slate-50 font-sans text-slate-900 overflow-hidden select-none">
             <Header gameState={gameState} onReset={resetGame} />
 
-            <div className="flex-1 flex flex-col md:flex-row p-10 gap-12 overflow-hidden bg-slate-100/50">
+            <div className="flex-1 flex flex-col md:flex-row p-6 lg:p-10 gap-6 lg:gap-12 overflow-hidden bg-slate-100/50">
                 {/* LEFT Column: P1 Bench */}
-                <aside className="w-full md:w-[500px] flex flex-col gap-6 shrink-0">
-                    <div className="bg-indigo-600 border-2 border-indigo-700 rounded-3xl p-5 text-center shadow-xl transform -rotate-1">
-                        <p className="text-sm text-indigo-50 font-black uppercase tracking-[0.2em]">Hangar Aliado</p>
-                    </div>
+                <aside className="w-full md:w-[340px] flex flex-col gap-6 shrink-0">
                     <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
                         <UnitBench
                             owner="p1"
@@ -107,8 +104,8 @@ export default function BattleSystem() {
                 </aside>
 
                 {/* CENTER: Battle Grid */}
-                <main className="flex-1 flex flex-col items-center justify-between gap-8 min-w-0 py-2">
-                    <div className="flex-1 flex items-center justify-center w-full">
+                <main className="flex-1 flex flex-col items-center justify-between gap-4 min-w-0 py-2 overflow-hidden">
+                    <div className="flex-1 flex items-center justify-center w-full min-h-0">
                         <Grid
                             gameState={gameState}
                             selectedUnitId={selectedUnitId}
@@ -123,11 +120,8 @@ export default function BattleSystem() {
                 </main>
 
                 {/* RIGHT Column: IA Bench + Logs */}
-                <aside className="w-full md:w-[500px] flex flex-col gap-6 min-w-0">
+                <aside className="w-full md:w-[340px] flex flex-col gap-6 min-w-0">
                     <div className="flex-1 flex flex-col gap-6 overflow-hidden">
-                        <div className="bg-rose-600 border-2 border-rose-700 rounded-3xl p-5 text-center shadow-xl transform rotate-1">
-                            <p className="text-sm text-rose-50 font-black uppercase tracking-[0.2em]">Divisão Tática Inimiga</p>
-                        </div>
                         <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
                             <UnitBench owner="p2" gameState={gameState} selectedUnitId={null} onUnitClick={() => { }} />
                         </div>
