@@ -1,16 +1,8 @@
-import { renderHook } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import { useAI } from './useAI';
 
 describe('useAI Hook', () => {
-    beforeEach(() => {
-        vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-        vi.useRealTimers();
-    });
-
     it('should call executeInsertion when it is IA turn and phase is INSERTION', () => {
         const mockExecuteInsertion = vi.fn();
         const mockSkipInsertion = vi.fn();
@@ -26,7 +18,7 @@ describe('useAI Hook', () => {
             winner: null
         };
 
-        renderHook(() => useAI({
+        const { result } = renderHook(() => useAI({
             gameState,
             executeInsertion: mockExecuteInsertion,
             skipInsertion: mockSkipInsertion,
@@ -34,8 +26,9 @@ describe('useAI Hook', () => {
             addLog: mockAddLog
         }));
 
-        // IA has a delay (AI_DELAY_MS = 1000)
-        vi.advanceTimersByTime(1500);
+        act(() => {
+            result.current.processAI();
+        });
 
         expect(mockExecuteInsertion).toHaveBeenCalled();
     });
@@ -51,13 +44,19 @@ describe('useAI Hook', () => {
             winner: null
         };
 
-        renderHook(() => useAI({
+        const { result } = renderHook(() => useAI({
             gameState,
             skipInsertion: mockSkipInsertion,
-            addLog: mockAddLog
+            addLog: mockAddLog,
+            executeInsertion: vi.fn(),
+            executeMove: vi.fn(),
+            executeAttack: vi.fn(),
+            endTurn: vi.fn()
         }));
 
-        vi.advanceTimersByTime(1500);
+        act(() => {
+            result.current.processAI();
+        });
 
         expect(mockSkipInsertion).toHaveBeenCalled();
     });

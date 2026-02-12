@@ -3,7 +3,7 @@ import { Target, Shield, Sword } from 'lucide-react';
 import { PLAYERS, ICONS } from '../../constants/gameConstants';
 import { getUnitAt } from '../../utils/unitUtils';
 
-const Cell = ({ r, c, gameState, selectedUnitId, onGridClick }) => {
+const Cell = ({ r, c, gameState, selectedUnitId, onGridClick, onMouseEnter, onMouseLeave }) => {
     const units = gameState.units;
     const unit = getUnitAt(r, c, units);
 
@@ -71,6 +71,8 @@ const Cell = ({ r, c, gameState, selectedUnitId, onGridClick }) => {
         <div
             className={cellClass}
             onClick={() => onGridClick(r, c)}
+            onMouseEnter={() => onMouseEnter && onMouseEnter(r, c)}
+            onMouseLeave={() => onMouseLeave && onMouseLeave(r, c)}
         >
             {content}
         </div>

@@ -17,10 +17,28 @@ export class BattleEngine {
                 createUnit('obs_1', 'NEUTRAL', 'OBSTACLE', 5, 0, 'IN_FIELD', { r: Math.floor(GRID_SIZE / 2), c: Math.floor(GRID_SIZE / 2) }),
                 createUnit('obs_2', 'NEUTRAL', 'OBSTACLE', 4, 0, 'IN_FIELD', { r: 0, c: GRID_SIZE - 1 }),
                 createUnit('obs_3', 'NEUTRAL', 'OBSTACLE', 4, 0, 'IN_FIELD', { r: GRID_SIZE - 1, c: 0 }),
+
+                // Jogador 1 (9 Unidades)
                 createUnit('p1_s1', 'p1', 'SOLDIER', 3, 1),
                 createUnit('p1_s2', 'p1', 'SOLDIER', 3, 1),
+                createUnit('p1_s3', 'p1', 'SOLDIER', 3, 1),
+                createUnit('p1_t1', 'p1', 'TANK', 6, 2),
+                createUnit('p1_t2', 'p1', 'TANK', 6, 2),
+                createUnit('p1_l1', 'p1', 'LANCER', 4, 3),
+                createUnit('p1_l2', 'p1', 'LANCER', 4, 3),
+                createUnit('p1_c1', 'p1', 'SCOUT', 2, 1),
+                createUnit('p1_c2', 'p1', 'SCOUT', 2, 1),
+
+                // Jogador 2 (9 Unidades)
                 createUnit('p2_s1', 'p2', 'SOLDIER', 3, 1),
                 createUnit('p2_s2', 'p2', 'SOLDIER', 3, 1),
+                createUnit('p2_s3', 'p2', 'SOLDIER', 3, 1),
+                createUnit('p2_t1', 'p2', 'TANK', 6, 2),
+                createUnit('p2_t2', 'p2', 'TANK', 6, 2),
+                createUnit('p2_l1', 'p2', 'LANCER', 4, 3),
+                createUnit('p2_l2', 'p2', 'LANCER', 4, 3),
+                createUnit('p2_c1', 'p2', 'SCOUT', 2, 1),
+                createUnit('p2_c2', 'p2', 'SCOUT', 2, 1),
             ]
         };
     }
