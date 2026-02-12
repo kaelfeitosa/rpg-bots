@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Shield, Sword } from 'lucide-react';
+import { Target, Shield, Sword, Moon } from 'lucide-react';
 import { PLAYERS, ICONS } from '../../constants/gameConstants';
 import { getUnitAt } from '../../utils/unitUtils';
 
@@ -108,6 +108,12 @@ const Cell = ({ r, c, gameState, selectedUnitId, onGridClick, onMouseEnter, onMo
                     )}
                     {unit.owner === 'NEUTRAL' && (
                         <span className="text-sm font-black mt-1.5 bg-black/40 px-2 rounded-md border border-white/10">{unit.hp}</span>
+                    )}
+
+                    {unit.justInserted && (
+                        <div className="absolute top-1 right-1 bg-indigo-600/90 text-white p-1 rounded-full shadow-lg border border-white/30 animate-pulse">
+                            <Moon size={12} strokeWidth={3} />
+                        </div>
                     )}
                 </div>
             );

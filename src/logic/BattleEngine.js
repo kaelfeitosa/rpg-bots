@@ -78,7 +78,9 @@ export class BattleEngine {
             turnPlayer: nextPlayer,
             turnCount: nextTurnCount,
             phase: 'INSERTION',
-            units: this.gameState.units.map(u => ({ ...u, justInserted: false })),
+            units: this.gameState.units.map(u =>
+                u.owner === nextPlayer ? { ...u, justInserted: false } : u
+            ),
             logs: [`Vez de ${PLAYERS[nextPlayer].name}`, ...this.gameState.logs].slice(0, 50)
         };
         return this.gameState;
@@ -159,6 +161,11 @@ export class BattleEngine {
 
         if (!attacker || !target || attacker.owner !== prev.turnPlayer) return prev;
 
+        if (attacker.justInserted) {
+            this.addLog("Unidade em repouso não pode atacar!");
+            return this.gameState;
+        }
+
         const attackerCells = getUnitCells(attacker, attacker.pos);
         const targetCells = getUnitCells(target, target.pos);
 
@@ -216,7 +223,9 @@ export class BattleEngine {
 
         this.gameState = {
             ...this.gameState,
-            units: cleanedUnits,
+            units: cleanedUnits.map(u =>
+                u.owner === (winner ? this.gameState.turnPlayer : nextPlayer) ? { ...u, justInserted: false } : u
+            ),
             winner,
             battleEvent: null,
             turnPlayer: winner ? this.gameState.turnPlayer : nextPlayer,
