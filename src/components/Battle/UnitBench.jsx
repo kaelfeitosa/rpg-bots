@@ -32,7 +32,7 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
                             key={u.id}
                             onClick={() => onUnitClick(u)}
                             disabled={owner !== 'p1'}
-                            title={`${u.type} (HP: ${u.hp}, ATK: ${u.atk})`}
+                            title={`${u.type} (ATK: ${u.atk}, HP: ${u.hp})`}
                             className={`
                                 relative p-4 rounded-3xl border transition-all duration-200 flex flex-col items-center gap-4 min-w-[140px]
                                 ${isSelected ? 'ring-4 ring-yellow-400 scale-105 z-10 shadow-2xl bg-yellow-50/50' : 'border-slate-100 bg-white/80 shadow-md'}
@@ -87,12 +87,12 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
 
                             <div className="flex gap-4 bg-slate-900 text-white py-2.5 rounded-2xl w-full justify-center border border-slate-700 shadow-xl overflow-hidden self-stretch">
                                 <div className="flex items-center gap-1.5 border-r border-slate-600/50 pr-4">
-                                    <Shield size={16} className="text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.4)]" />
-                                    <span className="text-base font-black tracking-tighter">{u.hp}</span>
-                                </div>
-                                <div className="flex items-center gap-1.5 pl-1">
                                     <Sword size={16} className="text-amber-400 drop-shadow-[0_0_8px_rgba(252,211,77,0.4)]" />
                                     <span className="text-base font-black tracking-tighter">{u.atk}</span>
+                                </div>
+                                <div className="flex items-center gap-1.5 pl-1">
+                                    <Shield size={16} className="text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.4)]" />
+                                    <span className="text-base font-black tracking-tighter">{u.hp}</span>
                                 </div>
                             </div>
                         </button>
