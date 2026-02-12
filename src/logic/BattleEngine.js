@@ -12,6 +12,7 @@ export class BattleEngine {
             phase: 'INSERTION',
             turnCount: 1,
             winner: null,
+            battleEvent: null,
             logs: ['Bem-vindo ao Tactical Battle!', 'Turno 1: Jogador 1'],
             units: [
                 createUnit('obs_1', 'NEUTRAL', 'OBSTACLE', 5, 0, 'IN_FIELD', { r: Math.floor(GRID_SIZE / 2), c: Math.floor(GRID_SIZE / 2) }),
@@ -53,8 +54,8 @@ export class BattleEngine {
     }
 
     checkWinCondition(currentUnits) {
-        const p1Exists = currentUnits.some(u => u.owner === 'p1' && u.state !== 'REMOVED');
-        const p2Exists = currentUnits.some(u => u.owner === 'p2' && u.state !== 'REMOVED');
+        const p1Exists = currentUnits.some(u => u.owner === 'p1' && u.state === 'IN_FIELD' && u.hp > 0);
+        const p2Exists = currentUnits.some(u => u.owner === 'p2' && u.state === 'IN_FIELD' && u.hp > 0);
         if (!p1Exists) return 'p2';
         if (!p2Exists) return 'p1';
         return null;
@@ -150,12 +151,20 @@ export class BattleEngine {
         let killed = false;
         const updatedUnits = prev.units.map(u => {
             if (u.id === targetId) {
-                const newHp = u.hp - attacker.atk;
-                if (newHp <= 0) { killed = true; return { ...u, hp: 0, state: 'REMOVED', pos: null }; }
+                const newHp = Math.max(0, u.hp - attacker.atk);
+                if (newHp <= 0) killed = true;
                 return { ...u, hp: newHp };
             }
             return u;
         });
+
+        const battleEvent = {
+            type: 'ATTACK',
+            attackerId: attacker.id,
+            targetId: target.id,
+            damage: attacker.atk,
+            timestamp: Date.now()
+        };
 
         let msg = `${attacker.type} ataca ${target.type}`;
         if (killed) msg += " -> ELIMINADO!";
@@ -166,11 +175,43 @@ export class BattleEngine {
             ...prev,
             units: updatedUnits,
             winner: winner,
+            battleEvent: battleEvent,
             logs: [`[T${prev.turnCount}] ${msg}`, ...prev.logs].slice(0, 50)
         };
 
         if (winner) return this.gameState;
-        return this.endTurn();
+        // Turno NÃO finaliza aqui. clearBattleEvent cuidará disso após a animação.
+        return this.gameState;
+    }
+
+    clearBattleEvent() {
+        const cleanedUnits = this.gameState.units.map(u => {
+            if (u.hp <= 0 && u.owner !== 'NEUTRAL' && u.state === 'IN_FIELD') {
+                return { ...u, state: 'REMOVED', pos: null };
+            }
+            return u;
+        });
+
+        const winner = this.checkWinCondition(cleanedUnits);
+
+        // Finaliza o turno somente agora, após a limpeza da animação
+        const nextPlayer = this.gameState.turnPlayer === 'p1' ? 'p2' : 'p1';
+        const nextTurnCount = nextPlayer === 'p1' ? this.gameState.turnCount + 1 : this.gameState.turnCount;
+
+        this.gameState = {
+            ...this.gameState,
+            units: cleanedUnits,
+            winner,
+            battleEvent: null,
+            turnPlayer: winner ? this.gameState.turnPlayer : nextPlayer,
+            turnCount: winner ? this.gameState.turnCount : nextTurnCount,
+            phase: 'INSERTION',
+            logs: winner
+                ? [`VITORIA DO ${PLAYERS[winner].name.toUpperCase()}!`, ...this.gameState.logs].slice(0, 50)
+                : [`Vez de ${PLAYERS[nextPlayer].name}`, ...this.gameState.logs].slice(0, 50)
+        };
+
+        return this.gameState;
     }
 
     reset() {

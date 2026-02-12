@@ -85,6 +85,7 @@ const Grid = ({ gameState, selectedUnitId, onGridClick, onCellHover, hoveredCell
                             onGridClick={onGridClick}
                             onMouseEnter={(r, c) => onCellHover && onCellHover({ r, c })}
                             onMouseLeave={() => onCellHover && onCellHover(null)}
+                            battleEvent={gameState.battleEvent}
                         />
                     ))
                 )}

@@ -47,6 +47,11 @@ export const useBattleSystem = () => {
         syncState();
     }, [engine, syncState]);
 
+    const clearBattleEvent = useCallback(() => {
+        engine.clearBattleEvent();
+        syncState();
+    }, [engine, syncState]);
+
     return {
         gameState,
         executeInsertion,
@@ -55,6 +60,7 @@ export const useBattleSystem = () => {
         resetGame,
         skipInsertion,
         endTurn,
-        addLog
+        addLog,
+        clearBattleEvent
     };
 };

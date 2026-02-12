@@ -1,1 +1,75 @@
 @import "tailwindcss";
+
+@theme {
+    --animate-lunge-unit: lunge 1.5s ease-in-out;
+    --animate-shake-unit: shake 1.5s ease-in-out;
+    --animate-flash-red-unit: flash-red 1.5s ease-in-out;
+
+    @keyframes lunge {
+        0% {
+            transform: scale(1) translateY(0);
+        }
+
+        15% {
+            transform: scale(1.2) translateY(-30px);
+        }
+
+        30% {
+            transform: scale(1) translateY(0);
+        }
+
+        100% {
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    @keyframes shake {
+
+        0%,
+        30%,
+        100% {
+            transform: translateX(0);
+        }
+
+        35%,
+        55%,
+        75%,
+        95% {
+            transform: translateX(-8px);
+        }
+
+        45%,
+        65%,
+        85% {
+            transform: translateX(8px);
+        }
+    }
+
+    @keyframes flash-red {
+
+        0%,
+        30%,
+        100% {
+            background-color: transparent;
+        }
+
+        40%,
+        80% {
+            background-color: rgba(239, 68, 68, 0.8);
+        }
+    }
+}
+
+/* Fallback/Explicit utility classes in case @theme integration is subtle */
+/* Aumentado para 1.5s para visibilidade máxima */
+.animate-lunge {
+    animation: lunge 1.5s ease-in-out !important;
+}
+
+.animate-shake {
+    animation: shake 1.5s ease-in-out !important;
+}
+
+.animate-flash-red {
+    animation: flash-red 1.5s ease-in-out !important;
+}

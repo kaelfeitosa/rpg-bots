@@ -61,16 +61,17 @@ export const useAI = ({
             }
         }
 
-        // 2. FASE DE AÇÃO (IA TÁTICA COM MOVIMENTO)
+        // 2. FASE DE AÇÃO (IA TÁTICA AGRESSIVA - MULTI-AÇÕES)
         else if (gameState.phase === 'ACTION') {
-            const myUnits = gameState.units.filter(u => u.owner === currentPlayer && u.state === 'IN_FIELD' && !u.justInserted);
-            const enemies = gameState.units.filter(u => u.owner === enemyPlayer && u.state === 'IN_FIELD');
+            const myUnits = gameState.units.filter(u => u.owner === currentPlayer && u.state === 'IN_FIELD' && u.hp > 0 && !u.justInserted);
+            const enemies = gameState.units.filter(u => u.owner === enemyPlayer && u.state === 'IN_FIELD' && u.hp > 0);
 
-            if (myUnits.length === 0) {
+            if (myUnits.length === 0 || enemies.length === 0) {
                 endTurn();
                 return;
             }
 
+            // Prioridade 1: ATACAR (Checa todos os atacantes possíveis)
             for (const attacker of myUnits) {
                 const adjacentEnemies = enemies.filter(e => {
                     const attackerCells = getUnitCells(attacker, attacker.pos);
@@ -82,15 +83,17 @@ export const useAI = ({
 
                 if (adjacentEnemies.length > 0) {
                     const killable = adjacentEnemies.find(e => e.hp <= attacker.atk);
-                    const target = killable || adjacentEnemies[0];
-                    addLog(`IA identificou alvo: ${target.type}`);
+                    const target = killable || adjacentEnemies.sort((a, b) => a.hp - b.hp)[0];
+                    addLog(`IA agressiva identificou alvo: ${target.type}`);
                     executeAttack(attacker.id, target.id);
-                    return;
+                    return; // Retorna para processar próxima ação no próximo tick
                 }
             }
 
-            if (enemies.length > 0) {
-                const mover = myUnits.sort((a, b) => (b.hp + b.atk) - (a.hp + a.atk))[0];
+            // Prioridade 2: MOVER (Tenta mover a unidade mais forte/saudável para mais perto)
+            const unitsThatCanMove = myUnits.sort((a, b) => (b.hp + b.atk) - (a.hp + a.atk));
+
+            for (const mover of unitsThatCanMove) {
                 const closestEnemy = enemies.sort((a, b) => {
                     const distA = Math.abs(a.pos.r - mover.pos.r) + Math.abs(a.pos.c - mover.pos.c);
                     const distB = Math.abs(b.pos.r - mover.pos.r) + Math.abs(b.pos.c - mover.pos.c);
@@ -99,10 +102,10 @@ export const useAI = ({
 
                 const directions = [
                     { r: 1, c: 0 }, { r: -1, c: 0 }, { r: 0, c: 1 }, { r: 0, c: -1 }
-                ];
+                ].sort(() => Math.random() - 0.5); // Randomiza direções para evitar trancamento
 
                 let bestMove = null;
-                let minDist = Math.abs(closestEnemy.pos.r - mover.pos.r) + Math.abs(closestEnemy.pos.c - mover.pos.c);
+                const currentDist = Math.abs(closestEnemy.pos.r - mover.pos.r) + Math.abs(closestEnemy.pos.c - mover.pos.c);
 
                 for (const dir of directions) {
                     const newR = mover.pos.r + dir.r;
@@ -111,25 +114,29 @@ export const useAI = ({
                     if (newR >= 0 && newR < GRID_SIZE && newC >= 0 && newC < GRID_SIZE) {
                         const newCells = getUnitCells(mover, { r: newR, c: newC });
                         if (!checkCollision(newCells, gameState.units, mover.id)) {
-                            const dist = Math.abs(closestEnemy.pos.r - newR) + Math.abs(closestEnemy.pos.c - newC);
-                            if (dist < minDist) {
-                                minDist = dist;
+                            const newDist = Math.abs(closestEnemy.pos.r - newR) + Math.abs(closestEnemy.pos.c - newC);
+
+                            // Aceita movimentos que diminuam a distância OU movimentos laterais se estiver bloqueado
+                            if (newDist < currentDist) {
                                 bestMove = { r: newR, c: newC };
+                                break; // Encontrou melhor caminho
+                            } else if (!bestMove && newDist === currentDist) {
+                                bestMove = { r: newR, c: newC }; // Movimento lateral como fallback
                             }
                         }
                     }
                 }
 
                 if (bestMove) {
-                    addLog(`IA aproximando ${mover.type} do inimigo...`);
+                    addLog(`IA caçando inimigo: ${mover.type} avançando...`);
                     executeMove(mover.id, bestMove.r, bestMove.c);
-                } else {
-                    addLog("IA aguardando oportunidade melhor.");
-                    endTurn();
+                    return; // O motor vai fechar o turno deste mover, voltamos no próximo tick para outros
                 }
-            } else {
-                endTurn();
             }
+
+            // Se chegou aqui, nada pode mover ou atacar
+            addLog("IA encerrou operações táticas por este turno.");
+            endTurn();
         }
     }, [gameState, executeInsertion, skipInsertion, executeMove, executeAttack, endTurn, addLog]);
 

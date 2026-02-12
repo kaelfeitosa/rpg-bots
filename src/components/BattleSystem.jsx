@@ -16,19 +16,30 @@ export default function BattleSystem() {
         resetGame,
         skipInsertion,
         endTurn,
-        addLog
+        addLog,
+        clearBattleEvent
     } = useBattleSystem();
 
     const [selectedUnitId, setSelectedUnitId] = useState(null);
     const [hoveredCell, setHoveredCell] = useState(null);
 
+    // Efeito para limpar animações de combate
+    useEffect(() => {
+        if (gameState.battleEvent) {
+            const timer = setTimeout(() => {
+                clearBattleEvent();
+            }, 1600); // Sincronizado com animação de 1.5s
+            return () => clearTimeout(timer);
+        }
+    }, [gameState.battleEvent, clearBattleEvent]);
+
     // AI Logic integration
-    const { processAI } = useAI({ 
+    const { processAI } = useAI({
         gameState,
-        executeInsertion, 
-        executeMove, 
-        executeAttack, 
-        skipInsertion, 
+        executeInsertion,
+        executeMove,
+        executeAttack,
+        skipInsertion,
         endTurn,
         addLog
     });
@@ -46,7 +57,7 @@ export default function BattleSystem() {
     };
 
     const handleGridClick = (r, c) => {
-        if (gameState.turnPlayer !== 'p1') return;
+        if (gameState.turnPlayer !== 'p1' || gameState.battleEvent) return;
 
         if (gameState.phase === 'INSERTION' && selectedUnitId) {
             executeInsertion(selectedUnitId, r, c);
@@ -77,13 +88,13 @@ export default function BattleSystem() {
         <div className="flex flex-col h-screen bg-slate-50 font-sans text-slate-900 overflow-hidden select-none">
             <Header gameState={gameState} onReset={resetGame} />
 
-            <div className="flex-1 flex flex-col md:flex-row p-4 gap-4 overflow-hidden bg-slate-100/50">
+            <div className="flex-1 flex flex-col md:flex-row p-10 gap-12 overflow-hidden bg-slate-100/50">
                 {/* LEFT Column: P1 Bench */}
-                <aside className="w-full md:w-[450px] flex flex-col gap-2 shrink-0">
-                    <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-3 text-center">
-                        <p className="text-[10px] text-indigo-700 font-bold uppercase tracking-wider">Suas Unidades</p>
+                <aside className="w-full md:w-[500px] flex flex-col gap-6 shrink-0">
+                    <div className="bg-indigo-600 border-2 border-indigo-700 rounded-3xl p-5 text-center shadow-xl transform -rotate-1">
+                        <p className="text-sm text-indigo-50 font-black uppercase tracking-[0.2em]">Hangar Aliado</p>
                     </div>
-                    <div className="flex-1 overflow-y-auto">
+                    <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
                         <UnitBench
                             owner="p1"
                             gameState={gameState}
@@ -96,25 +107,29 @@ export default function BattleSystem() {
                 </aside>
 
                 {/* CENTER: Battle Grid */}
-                <main className="flex-1 flex flex-col items-center justify-center gap-4 min-w-0 py-4">
-                    <Grid
-                        gameState={gameState}
-                        selectedUnitId={selectedUnitId}
-                        onGridClick={handleGridClick}
-                        onCellHover={setHoveredCell}
-                        hoveredCell={hoveredCell}
-                    />
-                    <HUD gameState={gameState} onSkipInsertion={skipInsertion} onEndTurn={endTurn} />
+                <main className="flex-1 flex flex-col items-center justify-between gap-8 min-w-0 py-2">
+                    <div className="flex-1 flex items-center justify-center w-full">
+                        <Grid
+                            gameState={gameState}
+                            selectedUnitId={selectedUnitId}
+                            onGridClick={handleGridClick}
+                            onCellHover={setHoveredCell}
+                            hoveredCell={hoveredCell}
+                        />
+                    </div>
+                    <div className="w-full flex justify-center pb-4">
+                        <HUD gameState={gameState} onSkipInsertion={skipInsertion} onEndTurn={endTurn} />
+                    </div>
                 </main>
 
                 {/* RIGHT Column: IA Bench + Logs */}
-                <aside className="w-full md:w-[450px] flex flex-col gap-4 min-w-0">
-                    <div className="flex-1 flex flex-col gap-2 overflow-hidden">
-                        <div className="flex-1 overflow-y-auto">
-                            <UnitBench owner="p2" gameState={gameState} selectedUnitId={null} onUnitClick={() => { }} />
+                <aside className="w-full md:w-[500px] flex flex-col gap-6 min-w-0">
+                    <div className="flex-1 flex flex-col gap-6 overflow-hidden">
+                        <div className="bg-rose-600 border-2 border-rose-700 rounded-3xl p-5 text-center shadow-xl transform rotate-1">
+                            <p className="text-sm text-rose-50 font-black uppercase tracking-[0.2em]">Divisão Tática Inimiga</p>
                         </div>
-                        <div className="bg-rose-50/50 border border-rose-100 rounded-xl p-3 text-center">
-                            <p className="text-[10px] text-rose-700 font-bold uppercase tracking-wider">Inimigo</p>
+                        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                            <UnitBench owner="p2" gameState={gameState} selectedUnitId={null} onUnitClick={() => { }} />
                         </div>
                     </div>
                     <CombatLog logs={gameState.logs} />

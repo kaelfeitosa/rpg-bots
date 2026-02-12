@@ -3,11 +3,19 @@ import { Target, Shield, Sword } from 'lucide-react';
 import { PLAYERS, ICONS } from '../../constants/gameConstants';
 import { getUnitAt } from '../../utils/unitUtils';
 
-const Cell = ({ r, c, gameState, selectedUnitId, onGridClick, onMouseEnter, onMouseLeave }) => {
+const Cell = ({ r, c, gameState, selectedUnitId, onGridClick, onMouseEnter, onMouseLeave, battleEvent }) => {
     const units = gameState.units;
     const unit = getUnitAt(r, c, units);
 
-    let cellClass = `w-full h-full aspect-square flex items-center justify-center relative transition-all duration-300 overflow-hidden cursor-pointer`;
+    const isAttacker = battleEvent?.type === 'ATTACK' && battleEvent.attackerId === unit?.id;
+    const isTarget = battleEvent?.type === 'ATTACK' && battleEvent.targetId === unit?.id;
+
+    let cellClass = `w-full h-full aspect-square flex items-center justify-center relative transition-all duration-300 cursor-pointer`;
+
+    // Animações
+    if (isAttacker) cellClass += ` animate-lunge z-50`;
+    if (isTarget) cellClass += ` animate-shake animate-flash-red z-40`;
+
     let content = null;
 
     if (unit) {
@@ -45,20 +53,20 @@ const Cell = ({ r, c, gameState, selectedUnitId, onGridClick, onMouseEnter, onMo
                     </div>
 
                     {unit.owner !== 'NEUTRAL' && (
-                        <div className="flex gap-1.5 mt-0.5 bg-black/30 px-1.5 py-0.5 rounded-md backdrop-blur-sm">
-                            <div className="flex items-center gap-0.5">
-                                <Shield size={10} className="text-emerald-300" />
-                                <span className="text-[10px] font-bold leading-none">{unit.hp}</span>
+                        <div className="flex gap-2.5 mt-1 bg-black/50 px-2.5 py-1 rounded-lg backdrop-blur-md shadow-lg border border-white/20">
+                            <div className="flex items-center gap-1">
+                                <Shield size={14} className="text-emerald-300 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+                                <span className="text-sm font-black leading-none">{unit.hp}</span>
                             </div>
-                            <div className="w-px h-2.5 bg-white/30"></div>
-                            <div className="flex items-center gap-0.5">
-                                <Sword size={10} className="text-amber-300" />
-                                <span className="text-[10px] font-bold leading-none">{unit.atk}</span>
+                            <div className="w-px h-4 bg-white/40"></div>
+                            <div className="flex items-center gap-1">
+                                <Sword size={14} className="text-amber-300 drop-shadow-[0_0_8px_rgba(252,211,77,0.5)]" />
+                                <span className="text-sm font-black leading-none">{unit.atk}</span>
                             </div>
                         </div>
                     )}
                     {unit.owner === 'NEUTRAL' && (
-                        <span className="text-[10px] font-bold mt-1 bg-black/20 px-1 rounded">{unit.hp}</span>
+                        <span className="text-sm font-black mt-1.5 bg-black/40 px-2 rounded-md border border-white/10">{unit.hp}</span>
                     )}
                 </div>
             );

@@ -34,13 +34,13 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
                             disabled={owner !== 'p1'}
                             title={`${u.type} (HP: ${u.hp}, ATK: ${u.atk})`}
                             className={`
-                                relative p-2 rounded-lg border transition-all duration-200 flex flex-col items-center gap-2 min-w-[64px]
-                                ${isSelected ? 'ring-2 ring-yellow-400 scale-105 z-10 shadow-lg bg-yellow-50/10' : 'border-slate-100 bg-slate-50/30'}
+                                relative p-4 rounded-3xl border transition-all duration-200 flex flex-col items-center gap-4 min-w-[140px]
+                                ${isSelected ? 'ring-4 ring-yellow-400 scale-105 z-10 shadow-2xl bg-yellow-50/50' : 'border-slate-100 bg-white/80 shadow-md'}
                                 ${owner === 'p1' ? 'hover:bg-white hover:border-slate-200 hover:scale-105 cursor-pointer' : 'cursor-default opacity-80'}
                             `}
                         >
                             <div
-                                className="grid gap-0.5"
+                                className="grid gap-1.5"
                                 style={{
                                     gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
                                     gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`
@@ -49,16 +49,35 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
                                 {Array.from({ length: rows }).map((_, r) => (
                                     Array.from({ length: cols }).map((_, c) => {
                                         const isOccupied = u.shape.some(s => s.r === r && s.c === c);
+
+                                        if (!isOccupied) return <div key={`${r}-${c}`} className="w-10 h-10" />;
+
+                                        const hasNeighbor = (nr, nc) => u.shape.some(s => s.r === nr && s.c === nc);
+
+                                        const borderClasses = [
+                                            !hasNeighbor(r - 1, c) ? 'border-t-2 border-white/40' : '',
+                                            !hasNeighbor(r + 1, c) ? 'border-b-2 border-white/40' : '',
+                                            !hasNeighbor(r, c - 1) ? 'border-l-2 border-white/40' : '',
+                                            !hasNeighbor(r, c + 1) ? 'border-r-2 border-white/40' : '',
+                                        ].join(' ');
+
+                                        const roundedClasses = [
+                                            !hasNeighbor(r - 1, c) && !hasNeighbor(r, c - 1) ? 'rounded-tl-lg' : '',
+                                            !hasNeighbor(r - 1, c) && !hasNeighbor(r, c + 1) ? 'rounded-tr-lg' : '',
+                                            !hasNeighbor(r + 1, c) && !hasNeighbor(r, c - 1) ? 'rounded-bl-lg' : '',
+                                            !hasNeighbor(r + 1, c) && !hasNeighbor(r, c + 1) ? 'rounded-br-lg' : '',
+                                        ].join(' ');
+
                                         return (
                                             <div
                                                 key={`${r}-${c}`}
                                                 className={`
-                                                    w-8 h-8 rounded-md flex items-center justify-center
-                                                    ${isOccupied ? unitColor : 'bg-transparent'}
+                                                    w-10 h-10 flex items-center justify-center
+                                                    ${unitColor} ${borderClasses} ${roundedClasses}
                                                 `}
                                             >
-                                                {isOccupied && r === 0 && c === 0 && (
-                                                    <UnitIcon size={18} className={`${textColor} opacity-90`} />
+                                                {r === 0 && c === 0 && (
+                                                    <UnitIcon size={22} className={`${textColor} opacity-90`} />
                                                 )}
                                             </div>
                                         );
@@ -66,14 +85,14 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
                                 ))}
                             </div>
 
-                            <div className="flex gap-2 bg-slate-800 text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-inner w-full justify-center">
-                                <div className="flex items-center gap-1 border-r border-slate-600 pr-1.5">
-                                    <Shield size={10} className="text-emerald-400" />
-                                    <span>{u.hp}</span>
+                            <div className="flex gap-4 bg-slate-900 text-white py-2.5 rounded-2xl w-full justify-center border border-slate-700 shadow-xl overflow-hidden self-stretch">
+                                <div className="flex items-center gap-1.5 border-r border-slate-600/50 pr-4">
+                                    <Shield size={16} className="text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.4)]" />
+                                    <span className="text-base font-black tracking-tighter">{u.hp}</span>
                                 </div>
-                                <div className="flex items-center gap-1 pl-0.5">
-                                    <Sword size={10} className="text-amber-400" />
-                                    <span>{u.atk}</span>
+                                <div className="flex items-center gap-1.5 pl-1">
+                                    <Sword size={16} className="text-amber-400 drop-shadow-[0_0_8px_rgba(252,211,77,0.4)]" />
+                                    <span className="text-base font-black tracking-tighter">{u.atk}</span>
                                 </div>
                             </div>
                         </button>
@@ -81,24 +100,6 @@ const UnitBench = ({ owner, gameState, selectedUnitId, onUnitClick, onSkipInsert
                 })}
                 {availableUnits.length === 0 && <span className="text-[10px] text-gray-400">Vazio</span>}
             </div>
-
-            {isCurrentPlayer && owner === 'p1' && gameState.phase === 'INSERTION' && (
-                <button
-                    onClick={onSkipInsertion}
-                    className="mt-2 w-full text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded border border-slate-300"
-                >
-                    Pular Inserção
-                </button>
-            )}
-
-            {isCurrentPlayer && owner === 'p1' && gameState.phase === 'ACTION' && (
-                <button
-                    onClick={onEndTurn}
-                    className="mt-2 w-full text-[10px] bg-amber-100 hover:bg-amber-200 text-amber-800 py-1 rounded border border-amber-300 font-bold"
-                >
-                    Passar Vez (Finalizar)
-                </button>
-            )}
         </div>
     );
 };
