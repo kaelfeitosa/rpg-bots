@@ -1,28 +1,27 @@
 import { expect } from 'vitest';
 import { loadFeature, describeFeature } from '@amiceli/vitest-cucumber';
 import { BattleEngine } from '../../logic/BattleEngine';
-import { createUnit } from '../../utils/unitUtils';
+import { createTestDSL } from '../utils/testHelpers';
 
 const feature = await loadFeature('src/test/features/03_movement.feature');
 
 describeFeature(feature, ({ Background, Scenario }) => {
     let engine;
+    let dsl;
     let mainUnitId;
 
     Background(({ Given, And }) => {
         Given('"Player 1" has an active unit on the field at 0,0', () => {
             engine = new BattleEngine();
-            const unit = createUnit('unit_1', 'p1', 'SOLDIER');
-            unit.state = 'IN_FIELD';
-            unit.pos = { r: 0, c: 0 };
-            unit.hasActed = false;
-            unit.justInserted = false;
+            dsl = createTestDSL(engine);
+            // Setup unit using DSL for consistency
+            const unit = dsl.givenUnitInField('p1', 'SOLDIER', 0, 0, { hasActed: false, justInserted: false });
             mainUnitId = unit.id;
-            engine.setState({ units: [unit], turnPlayer: 'p1', turnCount: 1 });
+            engine.setState({ turnPlayer: 'p1', turnCount: 1 });
         });
 
         And('it is "Player 1"\'s turn', () => {
-            expect(engine.getState().turnPlayer).toBe('p1');
+            expect(dsl.getState().turnPlayer).toBe('p1');
         });
     });
 
@@ -32,21 +31,18 @@ describeFeature(feature, ({ Background, Scenario }) => {
         });
 
         Then('the unit should successfully move to 0,1', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
-            expect(unit.pos.r).toBe(0);
-            expect(unit.pos.c).toBe(1);
+            dsl.expectUnitAt(0, 1, 'p1');
         });
 
         And('the unit should be exhausted for the rest of the turn', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
+            const unit = dsl.getState().units.find(u => u.id === mainUnitId);
             expect(unit.hasActed).toBe(true);
         });
     });
 
     Scenario('A unit cannot move through or land on occupied cells', ({ Given, When, Then, And }) => {
         Given('there is an obstacle at 0,1', () => {
-            const obstacle = createUnit('obs_1', 'NEUTRAL', 'OBSTACLE', 1, 0, 'IN_FIELD', { r: 0, c: 1 });
-            engine.setState({ units: [...engine.getState().units, obstacle] });
+            dsl.givenUnitInField('NEUTRAL', 'OBSTACLE', 0, 1);
         });
 
         When('"Player 1" orders the unit to move to 0,1', () => {
@@ -54,26 +50,24 @@ describeFeature(feature, ({ Background, Scenario }) => {
         });
 
         Then('the movement should fail', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
+            const unit = dsl.getState().units.find(u => u.id === mainUnitId);
             expect(unit.pos.r === 0 && unit.pos.c === 1).toBe(false);
         });
 
         And('the unit should remain at 0,0', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
-            expect(unit.pos.r).toBe(0);
-            expect(unit.pos.c).toBe(0);
+            dsl.expectUnitAt(0, 0, 'p1');
         });
 
         And('the game logs should state "Movimento bloqueado!"', () => {
-            expect(engine.getState().logs[0]).toContain("Movimento bloqueado!");
+            expect(dsl.getState().logs[0]).toContain("Movimento bloqueado!");
         });
     });
 
     Scenario('A unit cannot move if it has already acted', ({ Given, When, Then, And }) => {
         Given('the unit at 0,0 has already acted this turn', () => {
-            const units = engine.getState().units;
-            const idx = units.findIndex(u => u.id === mainUnitId);
-            units[idx].hasActed = true;
+            const units = dsl.getState().units.map(u => 
+                u.id === mainUnitId ? { ...u, hasActed: true } : u
+            );
             engine.setState({ units });
         });
 
@@ -82,27 +76,24 @@ describeFeature(feature, ({ Background, Scenario }) => {
         });
 
         Then('the movement should fail', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
+            const unit = dsl.getState().units.find(u => u.id === mainUnitId);
             expect(unit.pos.r === 0 && unit.pos.c === 1).toBe(false);
         });
 
         And('the unit should remain at 0,0', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
-            expect(unit.pos.r).toBe(0);
-            expect(unit.pos.c).toBe(0);
+            dsl.expectUnitAt(0, 0, 'p1');
         });
 
         And('the game logs should state "já agiu este turno!"', () => {
-            expect(engine.getState().logs[0]).toContain("já agiu este turno!");
+            expect(dsl.getState().logs[0]).toContain("já agiu este turno!");
         });
     });
 
     Scenario('A unit cannot move on the turn it was deployed', ({ Given, When, Then, And }) => {
         Given('the unit at 0,0 was just deployed this turn', () => {
-            const units = engine.getState().units;
-            const idx = units.findIndex(u => u.id === mainUnitId);
-            units[idx].justInserted = true;
-            units[idx].hasActed = true; // Deployment triggers hasActed
+            const units = dsl.getState().units.map(u => 
+                u.id === mainUnitId ? { ...u, justInserted: true, hasActed: true } : u
+            );
             engine.setState({ units });
         });
 
@@ -111,18 +102,16 @@ describeFeature(feature, ({ Background, Scenario }) => {
         });
 
         Then('the movement should fail', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
+            const unit = dsl.getState().units.find(u => u.id === mainUnitId);
             expect(unit.pos.r === 0 && unit.pos.c === 1).toBe(false);
         });
 
         And('the unit should remain at 0,0', () => {
-            const unit = engine.getState().units.find(u => u.id === mainUnitId);
-            expect(unit.pos.r).toBe(0);
-            expect(unit.pos.c).toBe(0);
+            dsl.expectUnitAt(0, 0, 'p1');
         });
 
         And('the game logs should state "já agiu este turno!"', () => {
-            expect(engine.getState().logs[0]).toContain("já agiu este turno!");
+            expect(dsl.getState().logs[0]).toContain("já agiu este turno!");
         });
     });
 
@@ -130,30 +119,22 @@ describeFeature(feature, ({ Background, Scenario }) => {
         let p2UnitId;
 
         Given('"Player 2" has an active unit on the field at 1,1', () => {
-            const unit2 = createUnit('unit_2', 'p2', 'SOLDIER');
-            unit2.state = 'IN_FIELD';
-            unit2.pos = { r: 1, c: 1 };
-            unit2.hasActed = false;
-            unit2.justInserted = false;
+            const unit2 = dsl.givenUnitInField('p2', 'SOLDIER', 1, 1, { hasActed: false, justInserted: false });
             p2UnitId = unit2.id;
-            engine.setState({ units: [...engine.getState().units, unit2] });
         });
 
         When('"Player 1" orders "Player 2"\'s unit at 1,1 to move to 1,2', () => {
-            // Try to move p2 unit while it's p1 turn
-            expect(engine.getState().turnPlayer).toBe('p1');
+            expect(dsl.getState().turnPlayer).toBe('p1');
             engine.executeMove(p2UnitId, 1, 2);
         });
 
         Then('the movement should fail', () => {
-            const unit = engine.getState().units.find(u => u.id === p2UnitId);
+            const unit = dsl.getState().units.find(u => u.id === p2UnitId);
             expect(unit.pos.r === 1 && unit.pos.c === 2).toBe(false);
         });
 
         And('the "Player 2" unit should remain at 1,1', () => {
-            const unit = engine.getState().units.find(u => u.id === p2UnitId);
-            expect(unit.pos.r).toBe(1);
-            expect(unit.pos.c).toBe(1);
+            dsl.expectUnitAt(1, 1, 'p2');
         });
     });
 });

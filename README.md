@@ -19,17 +19,21 @@ If you are developing a production application, we recommend using TypeScript wi
 
 # 🤖 Agentic Development
 
-This project is built with an **AI-first** philosophy. The AI Assistant (Antigravity) is a proactive collaborator responsible for maintaining architectural integrity, implementing features with a focus on performance and aesthetics, and ensuring high code quality.
+This project is built with an **AI-first** philosophy. The AI Assistant (Antigravity) is a proactive collaborator responsible for maintaining architectural integrity and ensuring high code quality through "AI-friendly" patterns.
 
-## Principles
+## 🏗️ AI-Friendly Architecture
 
-1.  **AI-Driven Planning**: Every major change starts with an `implementation_plan.md` reviewed by the collaborator.
-2.  **Proactive Verification**: The Assistant automatically runs tests, builds, and linting to ensure no regressions.
-3.  **Visual Excellence**: UI work prioritizes "Wow Factor" through modern design patterns, micro-animations, and premium aesthetics.
-4.  **Standardized Workflows**: All development follows the established conventions in the `.agent/` directory.
+To ensure clarity and maintainability for both humans and AI agents, we follow these core patterns:
 
-## Getting Started for Agents
+1.  **Modular AI Logic**: Tactical calculations and scoring are extracted into pure utilities (e.g., `src/utils/aiUtils.js`), decoupled from React state and hooks.
+2.  **Semantic Testing (DSL)**: Feature tests use a Domain Specific Language (see `src/test/utils/testHelpers.js`) to abstract away internal state manipulation, focusing on high-level behaviors.
+3.  **Self-Documenting Schemas**: We use comprehensive **JSDoc** to define game state and unit structures, providing clear context for LLM reasoning.
+4.  **AI-Driven Planning**: Every major change starts with an `implementation_plan.md` reviewed by the collaborator.
+5.  **Proactive Verification**: The Assistant automatically runs tests, builds, and linting to ensure no regressions.
+
+## 🚀 Getting Started for Agents
 
 - [Agentic Lifecycle](file:///.agent/workflows/agentic-lifecycle.md): Standard workflow for all tasks.
+- [AI Utilities](file:///src/utils/aiUtils.js): Core tactical logic and scoring.
+- [Test Helpers](file:///src/test/utils/testHelpers.js): DSL for BDD feature testing.
 - [Core Dev Skills](file:///.agent/skills/core-dev/SKILL.md): Behavioral guidelines for the Assistant.
-- [Tooling](file:///.agent/tools/definitions.md): Documentation of available tools.
