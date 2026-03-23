@@ -72,12 +72,15 @@ export class BattleEngine {
 
     endTurn() {
         const nextPlayer = this.gameState.turnPlayer === 'p1' ? 'p2' : 'p1';
-        const nextTurnCount = nextPlayer === 'p1' ? this.gameState.turnCount + 1 : this.gameState.turnCount;
+        
+        // Match feature tests: turnCount increments on every player turn switch
+        const nextTurnCount = this.gameState.turnCount + 1;
 
         this.gameState = {
             ...this.gameState,
             turnPlayer: nextPlayer,
             turnCount: nextTurnCount,
+            phase: 'INSERTION', // Reset phase for next player
             insertionsThisTurn: 0,
             units: this.gameState.units.map(u =>
                 u.owner === nextPlayer ? { ...u, justInserted: false, hasActed: false } : u
@@ -87,6 +90,14 @@ export class BattleEngine {
         return this.gameState;
     }
 
+    skipInsertion() {
+        this.gameState = {
+            ...this.gameState,
+            phase: 'ACTION',
+            logs: [`${PLAYERS[this.gameState.turnPlayer].name} pulou a inserção`, ...this.gameState.logs].slice(0, 50)
+        };
+        return this.gameState;
+    }
 
     executeInsertion(unitId, r, c) {
         const prev = this.gameState;
@@ -111,6 +122,7 @@ export class BattleEngine {
         this.gameState = {
             ...prev,
             units: updatedUnits,
+            phase: 'ACTION', // Transition to ACTION phase
             insertionsThisTurn: prev.insertionsThisTurn + 1,
             logs: [`${PLAYERS[prev.turnPlayer].name} inseriu ${unit.type}`, ...prev.logs].slice(0, 50)
         };
@@ -164,14 +176,14 @@ export class BattleEngine {
 
         if (!attacker || !target || attacker.owner !== prev.turnPlayer) return prev;
 
-        if (attacker.hasActed) {
-            this.addLog(`${attacker.type} já agiu este turno!`);
-            return prev;
-        }
-
         if (attacker.justInserted) {
             this.addLog("Unidade em repouso não pode atacar!");
             return this.gameState;
+        }
+
+        if (attacker.hasActed) {
+            this.addLog(`${attacker.type} já agiu este turno!`);
+            return prev;
         }
 
         const attackerCells = getUnitCells(attacker, attacker.pos);
